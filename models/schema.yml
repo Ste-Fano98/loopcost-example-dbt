@@ -1,0 +1,39 @@
+version: 2
+
+# Generic tests so the validation run exercises test-cost attribution (schema_version 5):
+# each test is its own SELECT against the warehouse, carrying dbt's default query comment
+# ("node_id": "test....") -- Loopcost maps it to the model under test via the manifest's
+# attached_node, and the report's test_billed_usd / total ratio becomes a measured,
+# honestly-labeled fixture number for outreach.
+#
+# big_unclustered deliberately has NO tests: it's the ~180 GiB tpch_sf1000 copy, and a
+# not_null/unique over it would burn trial credits without adding signal.
+#
+# NOTE: run tests as their own `dbt test` invocation (as run_history.sh does), never fold
+# them into `dbt build` -- the models' query_tag pre-hook is session-scoped, so in a shared
+# session a test could inherit the last model's tag and be misattributed via the
+# higher-confidence tag path instead of its own comment.
+
+models:
+  - name: hot_orders
+    columns:
+      - name: o_orderkey
+        tests:
+          - not_null
+          - unique
+      - name: o_custkey
+        tests:
+          - not_null
+      - name: o_orderstatus
+        tests:
+          - accepted_values:
+              values: ["O", "F", "P"]
+
+  - name: healthy_incremental
+    columns:
+      - name: l_orderkey
+        tests:
+          - not_null
+      - name: l_linenumber
+        tests:
+          - not_null

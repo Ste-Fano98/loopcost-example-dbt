@@ -1,0 +1,21 @@
+# Project-local dbt profile. run_history.sh sets DBT_PROFILES_DIR to this directory so dbt
+# picks it up without touching ~/.dbt. All secrets come from the environment — nothing here
+# is committed with a real value.
+#
+# The build role (below) creates tables; it is deliberately NOT the read-only REPORTER role
+# Loopcost connects with. Set these before running:
+#   export SNOWFLAKE_ACCOUNT=... SNOWFLAKE_USER=... SNOWFLAKE_PASSWORD=...
+loopcost_validation:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'ACCOUNTADMIN') }}"
+      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'WH_XS') }}"
+      database: "{{ env_var('SNOWFLAKE_DATABASE', 'LOOPCOST_VALIDATION') }}"
+      schema: "{{ env_var('SNOWFLAKE_SCHEMA', 'MARTS') }}"
+      threads: 4
+      client_session_keep_alive: false

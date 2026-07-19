@@ -1,0 +1,15 @@
+name: loopcost_validation
+version: "1.0.0"
+config-version: 2
+profile: loopcost_validation
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  loopcost_validation:
+    # Highest-confidence attribution: stamp every model's query with its dbt node id via
+    # the Loopcost macro. This is what Loopcost reads out of QUERY_HISTORY.query_tag.
+    +pre-hook: "alter session set query_tag = '{{ loopcost_query_tag() }}'"
