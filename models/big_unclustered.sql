@@ -8,7 +8,7 @@
 -- it shows up under the report's "Also considered (below threshold)" with its real size. Then
 -- rerun with `loopcost report … --min-clustering-gib <that size>` to include it, and record the
 -- real number as calibration for the default. Or bump LOOPCOST_TPCH_BIG_SCHEMA to a larger scale.
-{{ config(materialized='table') }}
+{{ config(materialized='table', cluster_by=['l_shipdate']) }}
 
 select *
 from {{ env_var('LOOPCOST_TPCH_BIG_SCHEMA', 'snowflake_sample_data.tpch_sf1000') }}.lineitem
